@@ -215,12 +215,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String qualityConsentBody(String host) =>
       'To find and fix bugs, the app sends the following to $host:\n\n'
-      "• The latest 500 entries of the app's log, which record screens and network calls\n"
+      "• The latest 500 entries of the app's log, which record screens "
+      'and network calls\n'
       "• The app's version\n"
       "• The phone's model, OS version, language and time zone\n"
       '• The account you are signed in with\n\n'
       'It sends them when an error happens and when you press "Send now". '
-      'What was sent is deleted after 30 days. You can turn this off here at any time.';
+      'What was sent is deleted after 30 days. '
+      'You can turn this off here at any time.';
   @override
   String get qualityConsentAgree => 'Agree and turn on';
   @override

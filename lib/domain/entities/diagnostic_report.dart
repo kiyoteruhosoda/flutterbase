@@ -36,6 +36,7 @@ final class DiagnosticReport {
   /// The latest log entries, oldest first.
   final List<LogEntry> logs;
 
-  /// What the person was doing, in their words; only for [DiagnosticReason.manual].
+  /// What the person was doing, in their words; only for
+  /// [DiagnosticReason.manual].
   final String? comment;
 }

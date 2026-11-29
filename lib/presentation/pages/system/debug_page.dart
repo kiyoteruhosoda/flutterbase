@@ -10,8 +10,8 @@ import 'package:flutterbase/presentation/providers/app_info_providers.dart';
 import 'package:flutterbase/presentation/providers/app_providers.dart';
 import 'package:flutterbase/presentation/providers/auth_providers.dart';
 import 'package:flutterbase/presentation/providers/quality_providers.dart';
-import 'package:flutterbase/presentation/widgets/system/quality_mode_section.dart';
 import 'package:flutterbase/presentation/theme/theme.dart';
+import 'package:flutterbase/presentation/widgets/system/quality_mode_section.dart';
 import 'package:flutterbase/presentation/widgets/ui/widgets.dart';
 import 'package:flutterbase/shared/app_config.dart';
 

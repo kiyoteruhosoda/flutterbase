@@ -149,7 +149,8 @@ final class WebApiDiagnosticReportRepository
   }
 
   /// Sorts by time, so the oldest is sent (and pruned) first.
-  static String _fileName(DiagnosticReport report) =>
-      '${report.occurredAt.toUtc().microsecondsSinceEpoch.toString().padLeft(20, '0')}'
-      '_${report.reportId}.json';
+  static String _fileName(DiagnosticReport report) {
+    final micros = report.occurredAt.toUtc().microsecondsSinceEpoch;
+    return '${micros.toString().padLeft(20, '0')}_${report.reportId}.json';
+  }
 }
