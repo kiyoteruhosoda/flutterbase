@@ -199,7 +199,7 @@ void main() {
 
     test('sends the oldest first and keeps at most maxPending', () async {
       final repo = repository();
-      statuses = List<int>.filled(20, -1);
+      statuses = List<int>.filled(20, -1, growable: true);
       for (
         var i = 0;
         i < WebApiDiagnosticReportRepository.maxPending + 2;
