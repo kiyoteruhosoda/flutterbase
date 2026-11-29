@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutterbase/application/ports/app_logger.dart';
 import 'package:flutterbase/domain/entities/log_entry.dart';
 import 'package:flutterbase/domain/value_objects/log_level.dart';
@@ -8,6 +10,8 @@ import 'package:flutterbase/domain/value_objects/log_level.dart';
 /// without touching the file system.
 final class RecordingAppLogger implements AppLogger {
   final List<LogEntry> _entries = <LogEntry>[];
+  final StreamController<LogEntry> _errors =
+      StreamController<LogEntry>.broadcast(sync: true);
 
   /// What [exportLogs] answers: a file saved to Download by default.
   LogExportResult exportResult = const LogExportSaved(
@@ -42,17 +46,20 @@ final class RecordingAppLogger implements AppLogger {
     Object? error,
     StackTrace? stackTrace,
   ) {
-    _entries.add(
-      LogEntry(
-        // Fixed instant: tests must not depend on wall-clock time.
-        timestamp: DateTime.utc(2024),
-        level: level,
-        message: message,
-        error: error,
-        stackTrace: stackTrace,
-      ),
+    final entry = LogEntry(
+      // Fixed instant: tests must not depend on wall-clock time.
+      timestamp: DateTime.utc(2024),
+      level: level,
+      message: message,
+      error: error,
+      stackTrace: stackTrace,
     );
+    _entries.add(entry);
+    if (level == LogLevel.error) _errors.add(entry);
   }
+
+  @override
+  Stream<LogEntry> get errors => _errors.stream;
 
   @override
   void verbose(String message, {Object? error, StackTrace? stackTrace}) =>

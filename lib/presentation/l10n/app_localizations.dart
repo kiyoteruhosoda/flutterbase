@@ -141,6 +141,24 @@ abstract class AppLocalizations {
   String get debugBuildDate;
   String get debugIsDebugBuild;
 
+  // ─── Quality improvement mode (docs/adr/0020-*) ───────────────────────
+  String get qualitySection;
+  String get qualityToggle;
+  String get qualityToggleOn;
+  String get qualityToggleOff;
+  String get qualityConsentTitle;
+  String qualityConsentBody(String host);
+  String get qualityConsentAgree;
+  String get qualityTurnedOn;
+  String get qualityTurnedOff;
+  String get qualitySendNow;
+  String get qualitySendNowTitle;
+  String get qualitySendNowHint;
+  String get qualitySend;
+  String get qualitySent;
+  String get qualityQueued;
+  String get qualitySendFailed;
+
   // ─── Logs page ────────────────────────────────────────────────────────
   String get logsTitle;
   String get logsAll;

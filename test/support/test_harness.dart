@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,6 +32,10 @@ import 'package:flutterbase/application/usecases/push/open_push_tap_usecase.dart
 import 'package:flutterbase/application/usecases/push/prepare_notification_channels_usecase.dart';
 import 'package:flutterbase/application/usecases/push/register_for_push_usecase.dart';
 import 'package:flutterbase/application/usecases/push/unregister_from_push_usecase.dart';
+import 'package:flutterbase/application/usecases/quality/disable_quality_mode_usecase.dart';
+import 'package:flutterbase/application/usecases/quality/enable_quality_mode_usecase.dart';
+import 'package:flutterbase/application/usecases/quality/get_quality_mode_usecase.dart';
+import 'package:flutterbase/application/usecases/quality/send_diagnostic_report_usecase.dart';
 import 'package:flutterbase/application/usecases/service_status/check_service_usecase.dart';
 import 'package:flutterbase/application/usecases/service_status/watch_service_outages_usecase.dart';
 import 'package:flutterbase/application/usecases/store_update/check_store_update_usecase.dart';
@@ -49,6 +55,7 @@ import 'package:flutterbase/presentation/providers/debug_providers.dart';
 import 'package:flutterbase/presentation/providers/language_providers.dart';
 import 'package:flutterbase/presentation/providers/notice_providers.dart';
 import 'package:flutterbase/presentation/providers/push_providers.dart';
+import 'package:flutterbase/presentation/providers/quality_providers.dart';
 import 'package:flutterbase/presentation/providers/service_status_providers.dart';
 import 'package:flutterbase/presentation/providers/store_update_providers.dart';
 import 'package:flutterbase/presentation/providers/theme_providers.dart';
@@ -86,7 +93,13 @@ class TestScope {
     ServiceStatus? serviceStatus,
     FakeStoreUpdateGateway? storeUpdates,
     FakeNotificationChannels? notificationChannels,
-  }) : storeUpdates = storeUpdates ?? FakeStoreUpdateGateway(),
+    FakeQualityModeRepository? qualityModeRepository,
+    FakeDiagnosticReportRepository? diagnosticReports,
+  }) : qualityModeRepository =
+           qualityModeRepository ?? FakeQualityModeRepository(),
+       diagnosticReports =
+           diagnosticReports ?? FakeDiagnosticReportRepository(),
+       storeUpdates = storeUpdates ?? FakeStoreUpdateGateway(),
        notificationChannels =
            notificationChannels ?? FakeNotificationChannels(),
        serviceStatus = serviceStatus ?? FakeServiceStatus(),
@@ -156,6 +169,11 @@ class TestScope {
   /// Google Play's in-app updates, asked with or without a sign-in. Nothing
   /// to offer by default, as for a copy Play did not install.
   final FakeStoreUpdateGateway storeUpdates;
+
+  /// The quality improvement mode's consent and reports, used only with
+  /// [authSession] (docs/adr/0020-*).
+  final FakeQualityModeRepository qualityModeRepository;
+  final FakeDiagnosticReportRepository diagnosticReports;
 
   /// What [clockProvider] answers; move it forward to pass a debounce.
   DateTime now = DateTime.utc(2026, 9, 29, 12);
@@ -287,9 +305,42 @@ class TestScope {
       checkServiceUseCaseProvider.overrideWithValue(
         CheckServiceUseCase(serviceStatus, logger),
       ),
+      ...qualityOverrides(),
       ...pushOverrides(),
     ];
   }
+
+  List<Override> qualityOverrides() => <Override>[
+    getQualityModeUseCaseProvider.overrideWithValue(
+      GetQualityModeUseCase(qualityModeRepository),
+    ),
+    enableQualityModeUseCaseProvider.overrideWithValue(
+      EnableQualityModeUseCase(
+        qualityModeRepository,
+        logger,
+        now: () => now,
+        random: Random(1),
+      ),
+    ),
+    disableQualityModeUseCaseProvider.overrideWithValue(
+      DisableQualityModeUseCase(
+        qualityModeRepository,
+        diagnosticReports,
+        logger,
+      ),
+    ),
+    sendDiagnosticReportUseCaseProvider.overrideWithValue(
+      SendDiagnosticReportUseCase(
+        qualityModeRepository,
+        diagnosticReports,
+        appInfoRepository,
+        FakeDeviceProfileSource(),
+        logger,
+        now: () => now,
+        random: Random(2),
+      ),
+    ),
+  ];
 
   List<Override> pushOverrides() {
     final messaging = pushMessaging;

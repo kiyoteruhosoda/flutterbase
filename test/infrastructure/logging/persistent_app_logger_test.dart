@@ -84,6 +84,19 @@ void main() {
       log.clearBuffer();
       expect(log.entries, isEmpty);
     });
+
+    test('errors streams only the error entries', () async {
+      final log = _fresh();
+      final seen = <String>[];
+      final subscription = log.errors.listen((e) => seen.add(e.message));
+      addTearDown(subscription.cancel);
+      log
+        ..info('fine')
+        ..warning('careful')
+        ..error('broken');
+      await pumpEventQueue();
+      expect(seen, <String>['broken']);
+    });
   });
 
   group('PersistentAppLogger — level filtering', () {

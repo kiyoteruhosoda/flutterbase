@@ -201,6 +201,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debugBuildDate => 'Build Date';
   @override
   String get debugIsDebugBuild => 'Debug Build';
+  @override
+  String get qualitySection => 'Quality improvement mode';
+  @override
+  String get qualityToggle => 'Quality improvement mode';
+  @override
+  String get qualityToggleOn => 'Sending logs and the like to help fix bugs';
+  @override
+  String get qualityToggleOff =>
+      'Turn on to send logs and the like to help fix bugs';
+  @override
+  String get qualityConsentTitle => 'Turn on the quality improvement mode?';
+  @override
+  String qualityConsentBody(String host) =>
+      'To find and fix bugs, the app sends the following to $host:\n\n'
+      "• The latest 500 entries of the app's log, which record screens "
+      'and network calls\n'
+      "• The app's version\n"
+      "• The phone's model, OS version, language and time zone\n"
+      '• The account you are signed in with\n\n'
+      'It sends them when an error happens and when you press "Send now". '
+      'What was sent is deleted after 30 days. '
+      'You can turn this off here at any time.';
+  @override
+  String get qualityConsentAgree => 'Agree and turn on';
+  @override
+  String get qualityTurnedOn => 'Quality improvement mode is on';
+  @override
+  String get qualityTurnedOff =>
+      'Quality improvement mode is off. Reports not yet sent were deleted';
+  @override
+  String get qualitySendNow => 'Send now';
+  @override
+  String get qualitySendNowTitle => 'Send the log now';
+  @override
+  String get qualitySendNowHint => 'What were you doing? (optional)';
+  @override
+  String get qualitySend => 'Send';
+  @override
+  String get qualitySent => 'Sent';
+  @override
+  String get qualityQueued =>
+      'Cannot send right now; it will go once the server can be reached';
+  @override
+  String get qualitySendFailed => 'Could not send';
 
   // ─── Logs page ────────────────────────────────────────────────────────
   @override

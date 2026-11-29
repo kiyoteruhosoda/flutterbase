@@ -117,7 +117,10 @@ final class WebApiClient implements ServiceStatus {
     }
     final status = response.statusCode;
     if (status < 200 || status >= 300) {
-      throw InfrastructureError('$method $path answered $status.');
+      throw InfrastructureError(
+        '$method $path answered $status.',
+        statusCode: status,
+      );
     }
     return response;
   }

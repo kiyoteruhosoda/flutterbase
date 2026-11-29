@@ -41,6 +41,8 @@ final class PersistentAppLogger implements AppLogger {
   late final Logger _logger;
   final MethodChannel _logFiles;
   final List<LogEntry> _buffer = [];
+  final StreamController<LogEntry> _errors =
+      StreamController<LogEntry>.broadcast();
   IOSink? _fileSink;
   File? _currentFile;
   LogLevel _minLevel = LogLevel.debug;
@@ -87,6 +89,9 @@ final class PersistentAppLogger implements AppLogger {
   @override
   void error(String message, {Object? error, StackTrace? stackTrace}) =>
       _log(LogLevel.error, message, error: error, stackTrace: stackTrace);
+
+  @override
+  Stream<LogEntry> get errors => _errors.stream;
 
   @override
   List<LogEntry> get entries => List.unmodifiable(_buffer);
@@ -194,6 +199,7 @@ final class PersistentAppLogger implements AppLogger {
     }
 
     _writeToFile(entry);
+    if (level == LogLevel.error) _errors.add(entry);
   }
 
   void _writeToFile(LogEntry entry) {

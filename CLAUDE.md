@@ -55,3 +55,4 @@
 - `.claude/skills/i18n-time.md`: 国際化・時刻設計
 - `.claude/skills/write-tests.md`: テスト追加
 - `.claude/skills/create-pr.md`: PR 作成
+- `.claude/skills/analyze-diagnostics.md`: 品質改善モードで届いた報告の解析と修正（ADR-0020）

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutterbase/application/ports/auth_session.dart';
+import 'package:flutterbase/application/ports/device_profile_source.dart';
 import 'package:flutterbase/application/ports/external_link_launcher.dart';
 import 'package:flutterbase/application/ports/notification_channels.dart';
 import 'package:flutterbase/application/ports/push_messaging.dart';
@@ -11,6 +12,8 @@ import 'package:flutterbase/domain/entities/app_info.dart';
 import 'package:flutterbase/domain/entities/app_notice.dart';
 import 'package:flutterbase/domain/entities/app_release.dart';
 import 'package:flutterbase/domain/entities/bookmark.dart';
+import 'package:flutterbase/domain/entities/device_profile.dart';
+import 'package:flutterbase/domain/entities/diagnostic_report.dart';
 import 'package:flutterbase/domain/entities/service_outage.dart';
 import 'package:flutterbase/domain/errors/app_error.dart';
 import 'package:flutterbase/domain/repositories/app_info_repository.dart';
@@ -19,13 +22,16 @@ import 'package:flutterbase/domain/repositories/app_release_repository.dart';
 import 'package:flutterbase/domain/repositories/bookmark_repository.dart';
 import 'package:flutterbase/domain/repositories/debug_settings_repository.dart';
 import 'package:flutterbase/domain/repositories/device_registration_repository.dart';
+import 'package:flutterbase/domain/repositories/diagnostic_report_repository.dart';
 import 'package:flutterbase/domain/repositories/dismissed_update_repository.dart';
 import 'package:flutterbase/domain/repositories/language_preference_repository.dart';
+import 'package:flutterbase/domain/repositories/quality_mode_repository.dart';
 import 'package:flutterbase/domain/repositories/theme_preference_repository.dart';
 import 'package:flutterbase/domain/value_objects/app_language.dart';
 import 'package:flutterbase/domain/value_objects/app_theme_mode.dart';
 import 'package:flutterbase/domain/value_objects/bookmark_id.dart';
 import 'package:flutterbase/domain/value_objects/log_level.dart';
+import 'package:flutterbase/domain/value_objects/quality_mode.dart';
 
 /// In-memory repository doubles.
 ///
@@ -556,4 +562,80 @@ final class FakeNotificationChannels implements NotificationChannels {
     prepared.add(groups);
     retired.add(retiredChannelIds);
   }
+}
+
+// ─── Quality improvement mode (docs/adr/0020-*) ────────────────────────────
+
+/// A consent the mode reads as on.
+final QualityMode testQualityModeOn = QualityMode(
+  consentVersion: QualityMode.currentConsentVersion,
+  consentedAt: DateTime.utc(2026, 11, 29),
+  installationId: '00000000-0000-4000-8000-000000000001',
+);
+
+final class FakeQualityModeRepository implements QualityModeRepository {
+  FakeQualityModeRepository({QualityMode? mode})
+    : mode = mode ?? const QualityMode.off();
+
+  QualityMode mode;
+  final List<QualityMode> saved = <QualityMode>[];
+
+  @override
+  QualityMode load() => mode;
+
+  @override
+  Future<void> save(QualityMode mode) async {
+    saved.add(mode);
+    this.mode = mode;
+  }
+}
+
+final class FakeDiagnosticReportRepository
+    implements DiagnosticReportRepository {
+  /// What [submit] answers.
+  DiagnosticSubmitResult result = DiagnosticSubmitResult.sent;
+
+  /// When set, [submit] and [flushPending] throw it.
+  Exception? failure;
+
+  /// What [flushPending] answers.
+  int pendingSent = 0;
+
+  final List<DiagnosticReport> submitted = <DiagnosticReport>[];
+  int flushCalls = 0;
+  int discardCalls = 0;
+
+  @override
+  Future<DiagnosticSubmitResult> submit(DiagnosticReport report) async {
+    final error = failure;
+    if (error != null) throw error;
+    submitted.add(report);
+    return result;
+  }
+
+  @override
+  Future<int> flushPending() async {
+    flushCalls++;
+    final error = failure;
+    if (error != null) throw error;
+    return pendingSent;
+  }
+
+  @override
+  Future<void> discardPending() async {
+    discardCalls++;
+  }
+}
+
+const DeviceProfile testDeviceProfile = DeviceProfile(
+  platform: 'android',
+  osVersion: 'Android 16 (SDK 36)',
+  model: 'Google Pixel 9',
+  locale: 'ja-JP',
+  timeZone: 'Asia/Tokyo',
+);
+
+final class FakeDeviceProfileSource implements DeviceProfileSource {
+  @override
+  Future<DeviceProfile> read() async => testDeviceProfile;
 }

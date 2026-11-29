@@ -15,6 +15,16 @@ subprojects {
     layout.buildDirectory.set(
         rootProject.layout.buildDirectory.dir(project.name)
     )
+    // Plugins that build C++ (jni, through CMake) default their CMake work
+    // directory to `<plugin>/android/.cxx`, which is inside the pub cache. CI
+    // shares one pub cache volume across every Flutter repository and job, so
+    // two release builds at once rewrite each other's build.ninja and one fails
+    // with "ninja: error: failed recompaction: No such file or directory".
+    // Keep that directory under this build's own build/ tree instead.
+    plugins.withId("com.android.library") {
+        project.extensions.getByName("android").externalNativeBuild.cmake
+            .buildStagingDirectory = layout.buildDirectory.dir("cxx").get().asFile
+    }
     project.evaluationDependsOn(":app")
 }
 

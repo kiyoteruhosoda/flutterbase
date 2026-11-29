@@ -8,7 +8,10 @@ import 'package:flutterbase/domain/errors/app_error.dart';
 import 'package:flutterbase/presentation/l10n/app_localizations.dart';
 import 'package:flutterbase/presentation/providers/app_info_providers.dart';
 import 'package:flutterbase/presentation/providers/app_providers.dart';
+import 'package:flutterbase/presentation/providers/auth_providers.dart';
+import 'package:flutterbase/presentation/providers/quality_providers.dart';
 import 'package:flutterbase/presentation/theme/theme.dart';
+import 'package:flutterbase/presentation/widgets/system/quality_mode_section.dart';
 import 'package:flutterbase/presentation/widgets/ui/widgets.dart';
 import 'package:flutterbase/shared/app_config.dart';
 
@@ -74,6 +77,15 @@ class DebugPage extends ConsumerWidget {
             ),
           },
           const SizedBox(height: AppSpacing.lg),
+
+          // Quality improvement mode: only where reports have somewhere to
+          // go (docs/adr/0020-quality-improvement-mode.md).
+          if (ref.watch(qualityModeAvailableProvider)) ...[
+            QualityModeSection(
+              host: ref.watch(signInSettingsProvider).linkHost.trim(),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+          ],
 
           // Theme info card
           AppSectionHeader(title: l10n.debugThemeSection),
