@@ -13,8 +13,11 @@ final class DomainError extends AppError {
 
 /// An error from the infrastructure layer (I/O, network, DB).
 final class InfrastructureError extends AppError {
-  const InfrastructureError(super.message, {this.cause});
+  const InfrastructureError(super.message, {this.cause, this.statusCode});
   final Object? cause;
+
+  /// The HTTP status the server answered with; null when no answer came.
+  final int? statusCode;
 }
 
 /// The paired web app answered `503` with the edge's JSON: it is closed for

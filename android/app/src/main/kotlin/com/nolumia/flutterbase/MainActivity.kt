@@ -3,6 +3,7 @@ package com.nolumia.flutterbase
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.security.keystore.KeyGenParameterSpec
@@ -19,6 +20,8 @@ import java.security.PrivateKey
 import java.security.Signature
 import java.security.interfaces.ECPublicKey
 import java.security.spec.ECGenParameterSpec
+import java.util.Locale
+import java.util.TimeZone
 
 class MainActivity : FlutterActivity() {
     /** The `saveAs` call waiting for the "save to" screen to come back. */
@@ -59,7 +62,28 @@ class MainActivity : FlutterActivity() {
                     result.error("device_key", e.javaClass.simpleName, null)
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DEVICE_INFO_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "profile" -> result.success(deviceProfile())
+                    else -> result.notImplemented()
+                }
+            }
     }
+
+    /**
+     * What a diagnostic report says about this phone
+     * (docs/adr/0020-quality-improvement-mode.md). Nothing that names the person.
+     */
+    private fun deviceProfile(): Map<String, String> = mapOf(
+        "model" to listOf(Build.MANUFACTURER, Build.MODEL)
+            .filter { it.isNotBlank() }
+            .distinct()
+            .joinToString(" "),
+        "osVersion" to "Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})",
+        "locale" to Locale.getDefault().toLanguageTag(),
+        "timeZone" to TimeZone.getDefault().id,
+    )
 
     // ── Logs: save where the person can open them, or share ─────────────
     // docs/adr/0018-save-logs-where-the-person-can-open-them.md. The app's
@@ -229,6 +253,7 @@ class MainActivity : FlutterActivity() {
 
     private companion object {
         const val DPOP_KEY_CHANNEL = "nolumia/dpop_key"
+        const val DEVICE_INFO_CHANNEL = "nolumia/device_info"
         const val LOG_FILES_CHANNEL = "nolumia/log_files"
         const val SAVE_LOGS = 0x4c6f // "Lo"
         /** Must match the cache-path in res/xml/log_file_paths.xml. */

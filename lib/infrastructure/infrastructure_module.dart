@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutterbase/application/ports/app_logger.dart';
 import 'package:flutterbase/application/ports/auth_session.dart';
+import 'package:flutterbase/application/ports/device_profile_source.dart';
 import 'package:flutterbase/application/ports/external_link_launcher.dart';
 import 'package:flutterbase/application/ports/notification_channels.dart';
 import 'package:flutterbase/application/ports/push_messaging.dart';
@@ -11,8 +14,10 @@ import 'package:flutterbase/domain/repositories/app_release_repository.dart';
 import 'package:flutterbase/domain/repositories/bookmark_repository.dart';
 import 'package:flutterbase/domain/repositories/debug_settings_repository.dart';
 import 'package:flutterbase/domain/repositories/device_registration_repository.dart';
+import 'package:flutterbase/domain/repositories/diagnostic_report_repository.dart';
 import 'package:flutterbase/domain/repositories/dismissed_update_repository.dart';
 import 'package:flutterbase/domain/repositories/language_preference_repository.dart';
+import 'package:flutterbase/domain/repositories/quality_mode_repository.dart';
 import 'package:flutterbase/domain/repositories/theme_preference_repository.dart';
 import 'package:flutterbase/domain/value_objects/push_settings.dart';
 import 'package:flutterbase/domain/value_objects/sign_in_settings.dart';
@@ -24,6 +29,8 @@ import 'package:flutterbase/infrastructure/auth/oidc_auth_session.dart';
 import 'package:flutterbase/infrastructure/auth/oidc_client.dart';
 import 'package:flutterbase/infrastructure/auth/secret_store.dart';
 import 'package:flutterbase/infrastructure/database/app_database.dart';
+import 'package:flutterbase/infrastructure/diagnostics/platform_device_profile_source.dart';
+import 'package:flutterbase/infrastructure/diagnostics/web_api_diagnostic_report_repository.dart';
 import 'package:flutterbase/infrastructure/links/url_launcher_external_link_launcher.dart';
 import 'package:flutterbase/infrastructure/logging/persistent_app_logger.dart';
 import 'package:flutterbase/infrastructure/notifications/local_notification_channels.dart';
@@ -32,12 +39,14 @@ import 'package:flutterbase/infrastructure/repositories/package_info_app_info_re
 import 'package:flutterbase/infrastructure/repositories/shared_preferences_debug_settings_repository.dart';
 import 'package:flutterbase/infrastructure/repositories/shared_preferences_dismissed_update_repository.dart';
 import 'package:flutterbase/infrastructure/repositories/shared_preferences_language_preference_repository.dart';
+import 'package:flutterbase/infrastructure/repositories/shared_preferences_quality_mode_repository.dart';
 import 'package:flutterbase/infrastructure/repositories/shared_preferences_theme_preference_repository.dart';
 import 'package:flutterbase/infrastructure/repositories/sqflite_bookmark_repository.dart';
 import 'package:flutterbase/infrastructure/repositories/web_api_app_notice_repository.dart';
 import 'package:flutterbase/infrastructure/repositories/web_api_app_release_repository.dart';
 import 'package:flutterbase/infrastructure/repositories/web_api_device_registration_repository.dart';
 import 'package:flutterbase/infrastructure/store/play_store_update_gateway.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Everything Infrastructure offers the rest of the app, exposed only as
@@ -61,6 +70,8 @@ final class InfrastructureModule {
     required this.dismissedUpdates,
     required this.storeUpdates,
     required this.notificationChannels,
+    required this.qualityMode,
+    required this.deviceProfile,
     required this.web,
   });
 
@@ -108,6 +119,8 @@ final class InfrastructureModule {
       dismissedUpdates: SharedPreferencesDismissedUpdateRepository(preferences),
       storeUpdates: PlayStoreUpdateGateway(logger),
       notificationChannels: LocalNotificationChannels(),
+      qualityMode: SharedPreferencesQualityModeRepository(preferences),
+      deviceProfile: const PlatformDeviceProfileSource(),
       web: webModuleFor(
         signIn,
         pushMessaging: signIn.isEnabled ? await _startPush(push, logger) : null,
@@ -151,9 +164,20 @@ final class InfrastructureModule {
       appReleases: WebApiAppReleaseRepository(api),
       notices: WebApiAppNoticeRepository(api),
       deviceRegistrations: WebApiDeviceRegistrationRepository(api),
+      diagnosticReports: WebApiDiagnosticReportRepository(
+        api,
+        _diagnosticsOutbox,
+      ),
       serviceStatus: api,
       pushMessaging: pushMessaging,
     );
+  }
+
+  /// Where diagnostic reports wait until the paired web app has them
+  /// (docs/adr/0020-*): the app's own storage, out of the person's reach.
+  static Future<Directory> _diagnosticsOutbox() async {
+    final base = await getApplicationSupportDirectory();
+    return Directory('${base.path}/diagnostics_outbox');
   }
 
   /// Starts Firebase for [settings], or answers null when it is off or fails.
@@ -190,6 +214,13 @@ final class InfrastructureModule {
   /// only when FCM is on (see the service locator).
   final NotificationChannels notificationChannels;
 
+  /// The person's answer to the quality improvement mode's consent
+  /// (docs/adr/0020-*). Always present; reports need [web] as well.
+  final QualityModeRepository qualityMode;
+
+  /// What a diagnostic report says about this phone.
+  final DeviceProfileSource deviceProfile;
+
   /// Null unless the build carries the sign-in settings.
   final WebModule? web;
 
@@ -206,6 +237,7 @@ final class WebModule {
     required this.appReleases,
     required this.notices,
     required this.deviceRegistrations,
+    required this.diagnosticReports,
     required this.serviceStatus,
     required this.pushMessaging,
   });
@@ -214,6 +246,9 @@ final class WebModule {
   final AppReleaseRepository appReleases;
   final AppNoticeRepository notices;
   final DeviceRegistrationRepository deviceRegistrations;
+
+  /// The quality improvement mode's reports (docs/adr/0020-*).
+  final DiagnosticReportRepository diagnosticReports;
 
   /// The edge's `503` on the calls above, and the recheck behind the
   /// maintenance screen (docs/adr/0011-in-app-maintenance-screen.md).

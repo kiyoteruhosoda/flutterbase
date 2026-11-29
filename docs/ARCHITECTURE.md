@@ -115,6 +115,7 @@ reserved に残っていても CI が落ちます）。
 | `flutter_web_auth_2` / `http` / `crypto` / `flutter_secure_storage` | Infrastructure | `lib/infrastructure/auth/`。任意のサインイン（ADR-0007 / ADR-0008。ブラウザは Auth Tab、PKCE と引き換えは `WebAuthOidcClient`）。`AuthSession` ポートの背後 |
 | `http`（対の Web の API） | Infrastructure | `lib/infrastructure/api/web_api_client.dart`。サインインした人のトークンで対の Web を呼ぶ（ADR-0009）。`WebApiAppReleaseRepository` / `WebApiAppNoticeRepository` がこれを使い、外には Domain のリポジトリの形でだけ出る。edge の 503（メンテナンス・停止）を見分けて `ServiceStatus` ポートに流す（ADR-0011） |
 | `shared_preferences` / `path_provider` / `package_info_plus` | Infrastructure | 既存のアダプター群 |
+| `http`（品質改善モードの報告） | Infrastructure | `lib/infrastructure/diagnostics/`。同意した人の報告（ログ・版・端末）を対の Web の `POST /api/app/diagnostics` へ送り、送れない間はアプリ専用の場所で待たせる（ADR-0020）。`DiagnosticReportRepository` の背後。端末の情報は `MainActivity` の `nolumia/device_info` |
 | `in_app_update` | Infrastructure | `lib/infrastructure/store/play_store_update_gateway.dart`。Google Play のアプリ内アップデート（ADR-0012）。`StoreUpdateGateway` ポートの背後 |
 
 `equatable` と `riverpod_annotation`（および `riverpod_generator`）は
@@ -148,6 +149,7 @@ provider は手書きで書きます。
 | `storeUpdateProvider` | `Notifier<StoreUpdateStage>` | Google Play の新しい版（ADR-0012）。none / available / downloading / downloaded。Play 以外から入れた版では常に none |
 | `noticeInboxProvider` | `Notifier<AppNoticeInbox>` | サーバーからのお知らせ（ベルの一覧と未読数、バナー。ADR-0009） |
 | `serviceOutageProvider` | `Notifier<ServiceOutage?>` | 対の Web が止まっている間の中身（ADR-0011）。`ServiceOutageGate` が全体にメンテナンス画面をかぶせ、90 秒ごとに確かめ直す |
+| `qualityModeProvider` | `Notifier<QualityMode>` | 品質改善モードの同意（ADR-0020）。サインインの無いビルドでは常にオフで、デバッグ画面にも出ない |
 | `clockProvider` | `Provider<DateTime Function()>` | いまの時刻（UTC）。上 2 つの間引きを試験で進めるため |
 
 新しい版とお知らせは、メイン画面（`MainPage`）が起動時・サインイン直後・前面に

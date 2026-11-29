@@ -1,5 +1,6 @@
 import 'package:flutterbase/application/ports/app_logger.dart';
 import 'package:flutterbase/application/ports/auth_session.dart';
+import 'package:flutterbase/application/ports/device_profile_source.dart';
 import 'package:flutterbase/application/ports/external_link_launcher.dart';
 import 'package:flutterbase/application/ports/notification_channels.dart';
 import 'package:flutterbase/application/ports/push_messaging.dart';
@@ -31,6 +32,12 @@ import 'package:flutterbase/application/usecases/push/open_push_tap_usecase.dart
 import 'package:flutterbase/application/usecases/push/prepare_notification_channels_usecase.dart';
 import 'package:flutterbase/application/usecases/push/register_for_push_usecase.dart';
 import 'package:flutterbase/application/usecases/push/unregister_from_push_usecase.dart';
+import 'package:flutterbase/application/usecases/quality/auto_diagnostic_reporter.dart';
+import 'package:flutterbase/application/usecases/quality/disable_quality_mode_usecase.dart';
+import 'package:flutterbase/application/usecases/quality/enable_quality_mode_usecase.dart';
+import 'package:flutterbase/application/usecases/quality/flush_diagnostic_reports_usecase.dart';
+import 'package:flutterbase/application/usecases/quality/get_quality_mode_usecase.dart';
+import 'package:flutterbase/application/usecases/quality/send_diagnostic_report_usecase.dart';
 import 'package:flutterbase/application/usecases/service_status/check_service_usecase.dart';
 import 'package:flutterbase/application/usecases/service_status/watch_service_outages_usecase.dart';
 import 'package:flutterbase/application/usecases/store_update/check_store_update_usecase.dart';
@@ -44,8 +51,10 @@ import 'package:flutterbase/domain/repositories/app_release_repository.dart';
 import 'package:flutterbase/domain/repositories/bookmark_repository.dart';
 import 'package:flutterbase/domain/repositories/debug_settings_repository.dart';
 import 'package:flutterbase/domain/repositories/device_registration_repository.dart';
+import 'package:flutterbase/domain/repositories/diagnostic_report_repository.dart';
 import 'package:flutterbase/domain/repositories/dismissed_update_repository.dart';
 import 'package:flutterbase/domain/repositories/language_preference_repository.dart';
+import 'package:flutterbase/domain/repositories/quality_mode_repository.dart';
 import 'package:flutterbase/domain/repositories/theme_preference_repository.dart';
 import 'package:flutterbase/domain/value_objects/push_settings.dart';
 import 'package:flutterbase/domain/value_objects/sign_in_settings.dart';
@@ -243,6 +252,52 @@ Future<void> setupServiceLocator() async {
         () => SignOutUseCase(sl<AuthSession>(), sl<AppLogger>()),
       );
 
+    // The quality improvement mode (docs/adr/0020-*): reports go to the
+    // paired web app, so it exists only with the sign-in. The reporter is a
+    // singleton because it holds the spacing between automatic reports.
+    sl
+      ..registerSingleton<QualityModeRepository>(infrastructure.qualityMode)
+      ..registerSingleton<DeviceProfileSource>(infrastructure.deviceProfile)
+      ..registerSingleton<DiagnosticReportRepository>(web.diagnosticReports)
+      ..registerFactory<GetQualityModeUseCase>(
+        () => GetQualityModeUseCase(sl<QualityModeRepository>()),
+      )
+      ..registerFactory<EnableQualityModeUseCase>(
+        () => EnableQualityModeUseCase(
+          sl<QualityModeRepository>(),
+          sl<AppLogger>(),
+        ),
+      )
+      ..registerFactory<DisableQualityModeUseCase>(
+        () => DisableQualityModeUseCase(
+          sl<QualityModeRepository>(),
+          sl<DiagnosticReportRepository>(),
+          sl<AppLogger>(),
+        ),
+      )
+      ..registerFactory<SendDiagnosticReportUseCase>(
+        () => SendDiagnosticReportUseCase(
+          sl<QualityModeRepository>(),
+          sl<DiagnosticReportRepository>(),
+          sl<AppInfoRepository>(),
+          sl<DeviceProfileSource>(),
+          sl<AppLogger>(),
+        ),
+      )
+      ..registerFactory<FlushDiagnosticReportsUseCase>(
+        () => FlushDiagnosticReportsUseCase(
+          sl<QualityModeRepository>(),
+          sl<DiagnosticReportRepository>(),
+          sl<AppLogger>(),
+        ),
+      )
+      ..registerSingleton<AutoDiagnosticReporter>(
+        AutoDiagnosticReporter(
+          sl<SendDiagnosticReportUseCase>(),
+          sl<AppLogger>(),
+        )..start(),
+      );
+
     final pushMessaging = web.pushMessaging;
     if (pushMessaging != null) {
       sl
@@ -291,6 +346,12 @@ Future<void> setupServiceLocator() async {
   sl<AppLogger>().info(
     '[DI] Sign-in ${signIn.isEnabled ? 'on (${signIn.issuer})' : 'off'}',
   );
+  if (sl.isRegistered<GetQualityModeUseCase>()) {
+    sl<AppLogger>().info(
+      '[DI] Quality improvement mode '
+      '${sl<GetQualityModeUseCase>().execute().isOn ? 'on' : 'off'}',
+    );
+  }
 
   sl<AppLogger>().info('[DI] Service locator setup complete');
 }

@@ -30,6 +30,10 @@ import 'package:flutterbase/application/usecases/push/open_push_tap_usecase.dart
 import 'package:flutterbase/application/usecases/push/prepare_notification_channels_usecase.dart';
 import 'package:flutterbase/application/usecases/push/register_for_push_usecase.dart';
 import 'package:flutterbase/application/usecases/push/unregister_from_push_usecase.dart';
+import 'package:flutterbase/application/usecases/quality/disable_quality_mode_usecase.dart';
+import 'package:flutterbase/application/usecases/quality/enable_quality_mode_usecase.dart';
+import 'package:flutterbase/application/usecases/quality/get_quality_mode_usecase.dart';
+import 'package:flutterbase/application/usecases/quality/send_diagnostic_report_usecase.dart';
 import 'package:flutterbase/application/usecases/service_status/check_service_usecase.dart';
 import 'package:flutterbase/application/usecases/service_status/watch_service_outages_usecase.dart';
 import 'package:flutterbase/application/usecases/store_update/check_store_update_usecase.dart';
@@ -47,6 +51,7 @@ import 'package:flutterbase/presentation/providers/debug_providers.dart';
 import 'package:flutterbase/presentation/providers/language_providers.dart';
 import 'package:flutterbase/presentation/providers/notice_providers.dart';
 import 'package:flutterbase/presentation/providers/push_providers.dart';
+import 'package:flutterbase/presentation/providers/quality_providers.dart';
 import 'package:flutterbase/presentation/providers/service_status_providers.dart';
 import 'package:flutterbase/presentation/providers/store_update_providers.dart';
 import 'package:flutterbase/presentation/providers/theme_providers.dart';
@@ -156,6 +161,22 @@ List<Override> buildProviderOverrides() {
         sl<UnregisterFromPushUseCase>(),
       ),
       openPushTapUseCaseProvider.overrideWithValue(sl<OpenPushTapUseCase>()),
+    ],
+    // The quality improvement mode (docs/adr/0020-*): only with the sign-in,
+    // where the reports have somewhere to go.
+    if (sl.isRegistered<GetQualityModeUseCase>()) ...[
+      getQualityModeUseCaseProvider.overrideWithValue(
+        sl<GetQualityModeUseCase>(),
+      ),
+      enableQualityModeUseCaseProvider.overrideWithValue(
+        sl<EnableQualityModeUseCase>(),
+      ),
+      disableQualityModeUseCaseProvider.overrideWithValue(
+        sl<DisableQualityModeUseCase>(),
+      ),
+      sendDiagnosticReportUseCaseProvider.overrideWithValue(
+        sl<SendDiagnosticReportUseCase>(),
+      ),
     ],
     if (sl.isRegistered<PrepareNotificationChannelsUseCase>())
       prepareNotificationChannelsUseCaseProvider.overrideWithValue(

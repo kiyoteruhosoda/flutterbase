@@ -17,6 +17,11 @@ abstract interface class AppLogger {
   void warning(String message, {Object? error, StackTrace? stackTrace});
   void error(String message, {Object? error, StackTrace? stackTrace});
 
+  /// Every entry recorded at [LogLevel.error], as it is recorded. The quality
+  /// improvement mode listens here to send a report
+  /// (docs/adr/0020-quality-improvement-mode.md).
+  Stream<LogEntry> get errors;
+
   /// All entries currently in the in-memory buffer (oldest first).
   List<LogEntry> get entries;
 

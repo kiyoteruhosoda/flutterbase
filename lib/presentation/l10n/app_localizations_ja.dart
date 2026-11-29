@@ -199,6 +199,45 @@ class AppLocalizationsJa extends AppLocalizations {
   String get debugBuildDate => 'ビルド日時';
   @override
   String get debugIsDebugBuild => 'デバッグビルド';
+  @override
+  String get qualitySection => '品質改善モード';
+  @override
+  String get qualityToggle => '品質改善モード';
+  @override
+  String get qualityToggleOn => '不具合を直すため、ログなどを送っています';
+  @override
+  String get qualityToggleOff => 'オンにすると、不具合を直すためにログなどを送ります';
+  @override
+  String get qualityConsentTitle => '品質改善モードをオンにしますか？';
+  @override
+  String qualityConsentBody(String host) =>
+      '不具合を見つけて直すために、次の情報を $host へ送ります。\n\n'
+      '・アプリの記録（ログ）の直近 500 件。画面の操作や通信の記録が入ります\n'
+      '・アプリのバージョン\n'
+      '・端末の機種、OS のバージョン、言語、タイムゾーン\n'
+      '・サインインしているアカウント\n\n'
+      'エラーが起きたときと、「今すぐ送る」を押したときに送ります。'
+      '送った情報は 30 日たつと消えます。ここからいつでもオフにできます。';
+  @override
+  String get qualityConsentAgree => '同意してオンにする';
+  @override
+  String get qualityTurnedOn => '品質改善モードをオンにしました';
+  @override
+  String get qualityTurnedOff => '品質改善モードをオフにしました。まだ送っていない分は消しました';
+  @override
+  String get qualitySendNow => '今すぐ送る';
+  @override
+  String get qualitySendNowTitle => 'ログを今すぐ送る';
+  @override
+  String get qualitySendNowHint => 'どんな操作をしていたか（書かなくてもかまいません）';
+  @override
+  String get qualitySend => '送る';
+  @override
+  String get qualitySent => '送りました';
+  @override
+  String get qualityQueued => '今は送れないため、つながったときに送ります';
+  @override
+  String get qualitySendFailed => '送れませんでした';
 
   // ─── Logs page ────────────────────────────────────────────────────────
   @override
