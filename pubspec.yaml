@@ -46,7 +46,7 @@ dependencies:
   # (infrastructure only). Nothing is shown unless OIDC_ISSUER /
   # OIDC_CLIENT_ID / APP_LINK_HOST are passed as --dart-define. See
   # docs/adr/0008-*.
-  flutter_web_auth_2: ^5.1.0
+  flutter_web_auth_2: ^6.0.0
   # Service locator — composition root only (lib/app/di).
   get_it: ^9.2.1
   # Navigation (presentation).
