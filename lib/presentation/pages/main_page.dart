@@ -8,6 +8,7 @@ import 'package:flutterbase/domain/value_objects/log_level.dart';
 import 'package:flutterbase/presentation/l10n/app_localizations.dart';
 import 'package:flutterbase/presentation/navigation/app_routes.dart';
 import 'package:flutterbase/presentation/notifications/notification_channel_catalog.dart';
+import 'package:flutterbase/presentation/providers/app_providers.dart';
 import 'package:flutterbase/presentation/providers/app_update_providers.dart';
 import 'package:flutterbase/presentation/providers/auth_providers.dart';
 import 'package:flutterbase/presentation/providers/debug_providers.dart';
@@ -504,6 +505,23 @@ class _SettingsContent extends ConsumerWidget {
           ),
         ],
         const SizedBox(height: AppSpacing.lg),
+        // One file to hand over when something goes wrong, reachable without
+        // debug mode (the same card as AutoRule's): the share sheet offers
+        // Drive, Files and the other apps, so it is also the way to save it.
+        AppListCard(
+          key: const ValueKey('settings.diagnostics'),
+          title: l10n.settingsDiagnostics,
+          subtitle: l10n.settingsDiagnosticsHint,
+          leading: const Icon(Icons.troubleshoot),
+          trailing: const Icon(Icons.share_outlined),
+          onTap: () async {
+            final shared = await ref.read(appLoggerProvider).shareLogs();
+            if (shared || !context.mounted) return;
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(l10n.logsShareError)));
+          },
+        ),
+        const SizedBox(height: AppSpacing.sm),
         AppListCard(
           title: l10n.settingsBookmarks,
           leading: const Icon(Icons.bookmark_outline),

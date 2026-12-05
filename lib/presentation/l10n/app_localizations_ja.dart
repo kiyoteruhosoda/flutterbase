@@ -99,6 +99,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsAbout => 'このアプリについて';
   @override
   String get settingsLicenses => 'ライセンス';
+
+  @override
+  String get settingsDiagnostics => '調査用のファイルを共有';
+
+  @override
+  String get settingsDiagnosticsHint =>
+      'うまく動かないとき用。アプリのログを 1 つのファイルにまとめます。'
+      '送る先・保存先は自分で選びます（ドライブ・ファイル・メールなど。勝手には送りません）';
   @override
   String get settingsDebug => 'デバッグ情報';
   @override

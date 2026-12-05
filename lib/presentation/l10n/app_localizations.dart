@@ -87,6 +87,12 @@ abstract class AppLocalizations {
   String get settingsLanguageJapanese;
   String get settingsAbout;
   String get settingsLicenses;
+
+  /// Settings card that shares the log file without debug mode.
+  String get settingsDiagnostics;
+
+  /// What the troubleshooting file holds and that nothing is sent by itself.
+  String get settingsDiagnosticsHint;
   String get settingsDebug;
   String get settingsLogs;
   String get settingsBookmarks;
