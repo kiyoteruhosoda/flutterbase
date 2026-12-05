@@ -100,6 +100,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAbout => 'About';
   @override
   String get settingsLicenses => 'Licenses';
+
+  @override
+  String get settingsDiagnostics => 'Share a file for troubleshooting';
+
+  @override
+  String get settingsDiagnosticsHint =>
+      'For when something does not work as it should: the app\'s log in one '
+      'file. You choose where it goes (Drive, Files, mail…); nothing is sent '
+      'by itself.';
   @override
   String get settingsDebug => 'Debug Info';
   @override

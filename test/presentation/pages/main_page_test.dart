@@ -148,6 +148,23 @@ void main() {
       expect(inBody(l10n.settingsLanguage), findsOneWidget);
     });
 
+    testWidgets('the troubleshooting file is shared from the settings without '
+        'debug mode, and a share sheet that does not open says so', (
+      tester,
+    ) async {
+      final scope = await pumpInScope(tester, const MainPage());
+      await selectTab(tester, 2);
+
+      await scrollAndTap(tester, l10n.settingsDiagnostics);
+      expect(scope.logger.shareCalls, 1);
+      expect(find.text(l10n.logsShareError), findsNothing);
+
+      scope.logger.shareSucceeds = false;
+      await scrollAndTap(tester, l10n.settingsDiagnostics);
+      expect(scope.logger.shareCalls, 2);
+      expect(find.text(l10n.logsShareError), findsOneWidget);
+    });
+
     testWidgets('returns to Home when the Home tab is selected again', (
       tester,
     ) async {
