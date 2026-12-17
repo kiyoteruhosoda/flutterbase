@@ -37,7 +37,7 @@ jobs:
     #   sharing it makes them fight over `journal-1.lock` and the release build fails
     #   (across containers the PID is invisible, so the owner never hands it over. Seen 2026-10-01).
     container:
-      image: hub.nolumia.com:5000/builder/ci-flutter@sha256:7a1fa243f1cb1ab5a374c47a4a06d046b58aab5376e098da6581a4942e626bcf
+      image: hub.nolumia.com:5000/builder/ci-flutter@sha256:34e3c5de4378edafd66a9c85b35d78342de9a13d721f2560f7c847993083ab34
       options: >-
         -v flutter-pub-cache:/cache/pub
         -v flutter-gradle-cache-flutterbase-rename:/cache/gradle
