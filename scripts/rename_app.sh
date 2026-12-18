@@ -339,7 +339,7 @@ cat <<MSG
 rename complete.
 
 next steps (manual):
-  1. edit lib/shared/config/app_config.dart
+  1. edit lib/shared/app_config.dart
        - appName, appDescription, appTagline, homeSubtitle, homeCardTitle,
          designSystemLabel/Name/Url/License, fontFamily (if swapping fonts)
   2. edit pubspec.yaml
@@ -356,8 +356,9 @@ next steps (manual):
          docs/deep_links/assetlinks.json (package name already rewritten;
          fill in the fingerprints) as the domain's
          .well-known/assetlinks.json: see docs/DEEP_LINKS.md.
-  4. replace assets/icon/app_icon.png and app_icon_foreground.png,
-     then run:  dart run flutter_launcher_icons
+  4. replace the icon — do not ship the template's blue one:
+     replace assets/icon/app_icon.png and app_icon_foreground.png
+     (the About and Licenses screens show app_icon.png too), then run:  dart run flutter_launcher_icons
      remember to update the brand colour in
      android/app/src/main/res/values/colors.xml (ic_launcher_background)
      to match pubspec.yaml > flutter_launcher_icons.adaptive_icon_background

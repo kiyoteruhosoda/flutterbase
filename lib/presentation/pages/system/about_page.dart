@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutterbase/domain/entities/app_info.dart';
 import 'package:flutterbase/domain/errors/app_error.dart';
@@ -39,13 +42,51 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     );
   }
 
+  /// The rows of the info card, in the order they are shown.
+  static List<(String, String)> _rows(AppLocalizations l10n, AppInfo info) => [
+    (l10n.aboutVersion, info.version),
+    (l10n.aboutBuildNumber, info.buildNumber),
+    (l10n.aboutGitCommit, info.gitCommit),
+    (l10n.aboutFlutterVersion, info.flutterVersion),
+    (l10n.aboutDartVersion, info.dartVersion),
+    (l10n.aboutPlatform, l10n.aboutPlatformValue),
+  ];
+
+  /// Everything on the screen as plain text, for pasting into a report.
+  static String _allRows(AppLocalizations l10n, AppInfo info) {
+    final buffer = StringBuffer()..writeln(AppConfig.appName);
+    for (final (label, value) in _rows(l10n, info)) {
+      buffer.writeln('$label: $value');
+    }
+    return buffer.toString();
+  }
+
+  void _copy(String text) {
+    unawaited(Clipboard.setData(ClipboardData(text: text)));
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).aboutCopied)),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppMainHeader(title: l10n.aboutTitle),
+      appBar: AppMainHeader(
+        title: l10n.aboutTitle,
+        actions: [
+          if (ref.watch(appInfoProvider) case AsyncData<AppInfo>(:final value))
+            IconButton(
+              icon: const Icon(Icons.copy_all_outlined),
+              tooltip: l10n.aboutCopyAll,
+              onPressed: () => _copy(_allRows(l10n, value)),
+            ),
+        ],
+      ),
       body: switch (ref.watch(appInfoProvider)) {
         AsyncLoading<AppInfo>() => const AppLoadingView(),
         AsyncError<AppInfo>(:final error) => AppErrorView(
@@ -67,21 +108,25 @@ class _AboutPageState extends ConsumerState<AboutPage> {
     AppInfo info,
   ) {
     final l10n = AppLocalizations.of(context);
+    final rows = _rows(l10n, info);
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.pageMargin),
       children: [
         const SizedBox(height: AppSpacing.xl),
         const Center(child: AppIdentityIcon()),
         const SizedBox(height: AppSpacing.xl),
+        // The name and the description are selectable so a person can copy
+        // them; the rows below copy on a long press.
         Center(
-          child: Text(
+          child: SelectableText(
             AppConfig.appName,
             style: Theme.of(context).textTheme.headlineSmall,
+            textAlign: TextAlign.center,
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
         Center(
-          child: Text(
+          child: SelectableText(
             AppConfig.appDescription,
             style: Theme.of(context).textTheme.bodyMedium
                 ?.copyWith(color: colorScheme.onSurfaceVariant),
@@ -92,74 +137,75 @@ class _AboutPageState extends ConsumerState<AboutPage> {
         AppCard(
           child: Column(
             children: [
-              _VersionInfoRow(
-                label: l10n.aboutVersion,
-                value: info.version,
-                onTap: _onVersionTapped,
-              ),
-              const Divider(height: AppSpacing.xl),
-              _InfoRow(label: l10n.aboutBuildNumber, value: info.buildNumber),
-              const Divider(height: AppSpacing.xl),
-              _InfoRow(label: l10n.aboutGitCommit, value: info.gitCommit),
-              const Divider(height: AppSpacing.xl),
-              _InfoRow(
-                label: l10n.aboutFlutterVersion,
-                value: info.flutterVersion,
-              ),
-              const Divider(height: AppSpacing.xl),
-              _InfoRow(label: l10n.aboutDartVersion, value: info.dartVersion),
-              const Divider(height: AppSpacing.xl),
-              _InfoRow(
-                label: l10n.aboutPlatform,
-                value: l10n.aboutPlatformValue,
-              ),
+              for (final (index, (label, value)) in rows.indexed) ...[
+                if (index > 0) const Divider(height: AppSpacing.xl),
+                _InfoRow(
+                  label: label,
+                  value: value,
+                  // Only the version row hides the debug unlock gesture.
+                  onTap: index == 0 ? _onVersionTapped : null,
+                  onLongPress: () => _copy(value),
+                ),
+              ],
             ],
           ),
         ),
-      ],
-    );
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.value});
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
+        const SizedBox(height: AppSpacing.md),
         Text(
-          label,
-          style: Theme.of(context).textTheme.bodyMedium
-              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+          l10n.aboutCopyHint,
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: colorScheme.onSurfaceVariant),
+          textAlign: TextAlign.center,
         ),
-        Text(value, style: Theme.of(context).textTheme.bodyMedium),
       ],
     );
   }
 }
 
-/// Version row with a secret 7-tap gesture that re-enables debug mode.
-class _VersionInfoRow extends StatelessWidget {
-  const _VersionInfoRow({
+/// One label/value line of the info card.
+///
+/// A long press copies the value. Selectable text is not used here: it reads
+/// quick taps as double and triple taps, which would swallow the version
+/// row's seven-tap gesture.
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({
     required this.label,
     required this.value,
-    required this.onTap,
+    required this.onLongPress,
+    this.onTap,
   });
 
   final String label;
   final String value;
-  final VoidCallback onTap;
+  final VoidCallback onLongPress;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: _InfoRow(label: label, value: value),
+      onLongPress: onLongPress,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            style: textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Flexible(
+            child: Text(
+              value,
+              style: textTheme.bodyMedium,
+              textAlign: TextAlign.end,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

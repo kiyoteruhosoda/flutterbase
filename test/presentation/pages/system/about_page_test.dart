@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterbase/presentation/l10n/app_localizations_en.dart';
 import 'package:flutterbase/presentation/pages/system/about_page.dart';
@@ -46,6 +47,101 @@ void main() {
     ) async {
       final scope = await pumpInScope(tester, const AboutPage());
       expect(scope.appInfoRepository.callCount, 1);
+    });
+  });
+
+  group('AboutPage — copying', () {
+    /// Records what the page puts on the clipboard.
+    List<String> recordClipboard(WidgetTester tester) {
+      final copied = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied.add((call.arguments as Map)['text'] as String);
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      return copied;
+    }
+
+    testWidgets('the app name and description can be selected', (tester) async {
+      await pumpInScope(tester, const AboutPage());
+      for (final text in [AppConfig.appName, AppConfig.appDescription]) {
+        expect(
+          find.byWidgetPredicate((w) => w is SelectableText && w.data == text),
+          findsOneWidget,
+          reason: '"$text" should be selectable',
+        );
+      }
+    });
+
+    testWidgets('a long press on a row copies its value', (tester) async {
+      final copied = recordClipboard(tester);
+      await pumpInScope(tester, const AboutPage());
+
+      await tester.longPress(find.text(testAppInfo.gitCommit));
+      await tester.pump();
+
+      expect(copied, [testAppInfo.gitCommit]);
+      expect(find.text(l10n.aboutCopied), findsOneWidget);
+    });
+
+    testWidgets('a long press on the version row copies, not unlocks', (
+      tester,
+    ) async {
+      final copied = recordClipboard(tester);
+      final scope = TestScope(
+        debugSettingsRepository: FakeDebugSettingsRepository(debugMode: false),
+      );
+      await pumpInScope(tester, const AboutPage(), scope: scope);
+
+      await tester.longPress(find.text(testAppInfo.version));
+      await tester.pump();
+
+      expect(copied, [testAppInfo.version]);
+      expect(scope.debugSettingsRepository.savedDebugModes, isEmpty);
+    });
+
+    testWidgets('copy all puts the name and every row on the clipboard', (
+      tester,
+    ) async {
+      final copied = recordClipboard(tester);
+      await pumpInScope(tester, const AboutPage());
+
+      await tester.tap(find.byTooltip(l10n.aboutCopyAll));
+      await tester.pump();
+
+      expect(copied, hasLength(1));
+      final text = copied.single;
+      expect(text, startsWith(AppConfig.appName));
+      for (final line in [
+        '${l10n.aboutVersion}: ${testAppInfo.version}',
+        '${l10n.aboutBuildNumber}: ${testAppInfo.buildNumber}',
+        '${l10n.aboutGitCommit}: ${testAppInfo.gitCommit}',
+        '${l10n.aboutFlutterVersion}: ${testAppInfo.flutterVersion}',
+        '${l10n.aboutDartVersion}: ${testAppInfo.dartVersion}',
+        '${l10n.aboutPlatform}: ${l10n.aboutPlatformValue}',
+      ]) {
+        expect(text, contains(line));
+      }
+    });
+
+    testWidgets('copy all is not offered before the info has loaded', (
+      tester,
+    ) async {
+      final scope = TestScope(
+        appInfoRepository: FakeAppInfoRepository(failure: 'no platform'),
+      );
+      await pumpInScope(tester, const AboutPage(), scope: scope);
+      expect(find.byTooltip(l10n.aboutCopyAll), findsNothing);
     });
   });
 
