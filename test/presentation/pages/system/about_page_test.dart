@@ -2,22 +2,30 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterbase/presentation/l10n/app_localizations_en.dart';
+import 'package:flutterbase/presentation/l10n/app_localizations_ja.dart';
 import 'package:flutterbase/presentation/pages/system/about_page.dart';
 import 'package:flutterbase/presentation/widgets/ui/widgets.dart';
-import 'package:flutterbase/shared/app_config.dart';
 
 import '../../../support/fakes.dart';
 import '../../../support/test_harness.dart';
 
 const l10n = AppLocalizationsEn();
+const ja = AppLocalizationsJa();
 
 void main() {
   group('AboutPage — loaded', () {
     testWidgets('shows the app identity', (tester) async {
       await pumpInScope(tester, const AboutPage());
-      expect(find.text(AppConfig.appName), findsOneWidget);
-      expect(find.text(AppConfig.appDescription), findsOneWidget);
+      expect(find.text(l10n.appName), findsOneWidget);
+      expect(find.text(l10n.appDescription), findsOneWidget);
       expect(find.text(l10n.aboutTitle), findsOneWidget);
+    });
+
+    testWidgets('the name and description follow the language', (tester) async {
+      await pumpInScope(tester, const AboutPage(), locale: const Locale('ja'));
+      expect(find.text(ja.appName), findsOneWidget);
+      expect(find.text(ja.appDescription), findsOneWidget);
+      expect(find.text(l10n.appName), findsNothing);
     });
 
     testWidgets('shows the launcher icon, not a stock glyph', (tester) async {
@@ -74,7 +82,7 @@ void main() {
 
     testWidgets('the app name and description can be selected', (tester) async {
       await pumpInScope(tester, const AboutPage());
-      for (final text in [AppConfig.appName, AppConfig.appDescription]) {
+      for (final text in [l10n.appName, l10n.appDescription]) {
         expect(
           find.byWidgetPredicate((w) => w is SelectableText && w.data == text),
           findsOneWidget,
@@ -121,7 +129,7 @@ void main() {
 
       expect(copied, hasLength(1));
       final text = copied.single;
-      expect(text, startsWith(AppConfig.appName));
+      expect(text, startsWith(l10n.appName));
       for (final line in [
         '${l10n.aboutVersion}: ${testAppInfo.version}',
         '${l10n.aboutBuildNumber}: ${testAppInfo.buildNumber}',

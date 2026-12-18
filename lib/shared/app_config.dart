@@ -11,20 +11,11 @@ class AppConfig {
   AppConfig._();
 
   // ─── Identity ─────────────────────────────────────────────────────
-  /// Display name shown in the MaterialApp title, drawer header,
-  /// and About page.
+  /// The app's fixed name for machines: diagnostic reports and the debug
+  /// page. Screens show the translated `AppLocalizations.appName` instead,
+  /// and the description, tagline and home copy live there too, so they
+  /// follow the language setting.
   static const String appName = 'FlutterBase';
-
-  /// One-line description shown on the About page.
-  static const String appDescription =
-      'Flutter base app following the DADS design system';
-
-  /// Short tagline rendered under the app name in the drawer.
-  static const String appTagline = 'DADS Design System';
-
-  // ─── Home page copy ───────────────────────────────────────────────
-  static const String homeSubtitle = 'DADS Design System App';
-  static const String homeCardTitle = 'DADS Design System';
 
   // ─── Deep links (App Links) ───────────────────────────────────────
   /// Domain that Android verifies against

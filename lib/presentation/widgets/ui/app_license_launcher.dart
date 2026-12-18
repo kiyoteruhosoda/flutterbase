@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutterbase/presentation/l10n/app_localizations.dart';
 import 'package:flutterbase/presentation/theme/theme.dart';
 import 'package:flutterbase/presentation/widgets/ui/app_identity_icon.dart';
-import 'package:flutterbase/shared/app_config.dart';
 import 'package:flutterbase/shared/build_info.dart';
 
 /// Opens the built-in [showLicensePage] with the app's branding applied.
@@ -10,12 +10,13 @@ import 'package:flutterbase/shared/build_info.dart';
 /// package licenses, and additional in-app entries are contributed via
 /// `AppLicenseRegistrar.register()` during startup.
 void openAppLicensePage(BuildContext context) {
+  final appName = AppLocalizations.of(context).appName;
   showLicensePage(
     context: context,
-    applicationName: AppConfig.appName,
+    applicationName: appName,
     applicationVersion: BuildInfo.version,
     applicationIcon: const _AppLicenseIcon(),
-    applicationLegalese: '© ${AppConfig.appName}',
+    applicationLegalese: '© $appName',
   );
 }
 

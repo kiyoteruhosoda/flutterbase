@@ -12,6 +12,10 @@ import 'package:flutterbase/presentation/l10n/app_localizations_ja.dart';
 final List<String Function(AppLocalizations)> _accessors =
     <String Function(AppLocalizations)>[
       (l) => l.appName,
+      (l) => l.appDescription,
+      (l) => l.appTagline,
+      (l) => l.homeSubtitle,
+      (l) => l.homeCardTitle,
       (l) => l.navHome,
       (l) => l.navSearch,
       (l) => l.navSettings,
@@ -213,6 +217,10 @@ final List<String Function(AppLocalizations)> _accessors =
 
 const List<String> _keyNames = <String>[
   'appName',
+  'appDescription',
+  'appTagline',
+  'homeSubtitle',
+  'homeCardTitle',
   'navHome',
   'navSearch',
   'navSettings',

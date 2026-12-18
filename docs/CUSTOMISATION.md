@@ -3,8 +3,12 @@
 `scripts/rename_app.sh <dart名> <Android パッケージ>` で名前を替えたあと、次は**手で**替える。
 替え忘れると、派生アプリが雛形の名前や絵のまま配られる。
 
-1. **アプリの名前と説明**: `lib/shared/app_config.dart` の `appName`・`appDescription` ほか、
-   `pubspec.yaml` の `description:`、`android/app/src/main/AndroidManifest.xml` の `android:label`
+1. **アプリの名前と説明**: 画面に出る文言は日本語・英語の両方を書く
+   - `lib/presentation/l10n/app_localizations_ja.dart` と `_en.dart` の `appName`（画面の名前）・
+     `appDescription`（「このアプリについて」の説明）・`appTagline`（メニューの名前の下）・
+     `homeSubtitle`・`homeCardTitle`（ホーム）
+   - `lib/shared/app_config.dart` の `appName`（機械向けの固定の名前。調査の報告・デバッグ画面に出る）
+   - `pubspec.yaml` の `description:`、`android/app/src/main/AndroidManifest.xml` の `android:label`
 2. **アイコン**（⚠ 忘れやすい）: 雛形の青いアイコンを自分のアプリの絵に替える
    - `assets/icon/app_icon.png`（1024×1024・正方形）と `assets/icon/app_icon_foreground.png`
      （アダプティブアイコンの前景。外周は切れるので、絵は中央の 2/3 に収める）を差し替える

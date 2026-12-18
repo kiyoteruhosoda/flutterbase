@@ -12,6 +12,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get appName => 'FlutterBase';
   @override
+  String get appDescription =>
+      'Flutter base app following the DADS design system';
+  @override
+  String get appTagline => 'DADS Design System';
+  @override
+  String get homeSubtitle => 'DADS Design System App';
+  @override
+  String get homeCardTitle => 'DADS Design System';
+  @override
   String get navHome => 'Home';
   @override
   String get navSearch => 'Search';

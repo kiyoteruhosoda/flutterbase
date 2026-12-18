@@ -21,7 +21,6 @@ import 'package:flutterbase/presentation/theme/theme.dart';
 import 'package:flutterbase/presentation/widgets/notices/notice_banner.dart';
 import 'package:flutterbase/presentation/widgets/notices/notice_bell_button.dart';
 import 'package:flutterbase/presentation/widgets/ui/widgets.dart';
-import 'package:flutterbase/shared/app_config.dart';
 import 'package:go_router/go_router.dart';
 
 /// Main screen with bottom navigation.
@@ -178,7 +177,7 @@ class _MainPageState extends ConsumerState<MainPage>
         ),
         drawer: AppDrawer(
           appName: l10n.appName,
-          headerSubtitle: AppConfig.appTagline,
+          headerSubtitle: l10n.appTagline,
           items: [
             AppDrawerItem(
               label: l10n.navHome,
@@ -311,7 +310,7 @@ class _HomeContent extends StatelessWidget {
       children: [
         AppSectionHeader(
           title: l10n.homeWelcomeTitle,
-          subtitle: AppConfig.homeSubtitle,
+          subtitle: l10n.homeSubtitle,
         ),
         const SizedBox(height: AppSpacing.lg),
         AppCard(
@@ -319,7 +318,7 @@ class _HomeContent extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                AppConfig.homeCardTitle,
+                l10n.homeCardTitle,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: AppSpacing.sm),
