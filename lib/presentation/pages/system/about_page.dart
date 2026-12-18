@@ -10,7 +10,6 @@ import 'package:flutterbase/presentation/providers/app_info_providers.dart';
 import 'package:flutterbase/presentation/providers/debug_providers.dart';
 import 'package:flutterbase/presentation/theme/theme.dart';
 import 'package:flutterbase/presentation/widgets/ui/widgets.dart';
-import 'package:flutterbase/shared/app_config.dart';
 
 /// About / version information page.
 class AboutPage extends ConsumerStatefulWidget {
@@ -54,7 +53,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
 
   /// Everything on the screen as plain text, for pasting into a report.
   static String _allRows(AppLocalizations l10n, AppInfo info) {
-    final buffer = StringBuffer()..writeln(AppConfig.appName);
+    final buffer = StringBuffer()..writeln(l10n.appName);
     for (final (label, value) in _rows(l10n, info)) {
       buffer.writeln('$label: $value');
     }
@@ -119,7 +118,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
         // them; the rows below copy on a long press.
         Center(
           child: SelectableText(
-            AppConfig.appName,
+            l10n.appName,
             style: Theme.of(context).textTheme.headlineSmall,
             textAlign: TextAlign.center,
           ),
@@ -127,7 +126,7 @@ class _AboutPageState extends ConsumerState<AboutPage> {
         const SizedBox(height: AppSpacing.sm),
         Center(
           child: SelectableText(
-            AppConfig.appDescription,
+            l10n.appDescription,
             style: Theme.of(context).textTheme.bodyMedium
                 ?.copyWith(color: colorScheme.onSurfaceVariant),
             textAlign: TextAlign.center,

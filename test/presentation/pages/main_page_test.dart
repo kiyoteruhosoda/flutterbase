@@ -8,7 +8,6 @@ import 'package:flutterbase/presentation/navigation/app_routes.dart';
 import 'package:flutterbase/presentation/pages/main_page.dart';
 import 'package:flutterbase/presentation/providers/theme_providers.dart';
 import 'package:flutterbase/presentation/widgets/ui/widgets.dart';
-import 'package:flutterbase/shared/app_config.dart';
 
 import '../../support/fakes.dart';
 import '../../support/test_harness.dart';
@@ -106,7 +105,7 @@ void main() {
     testWidgets('opens on the Home tab', (tester) async {
       await pumpInScope(tester, const MainPage());
       expect(find.text(l10n.homeWelcomeTitle), findsOneWidget);
-      expect(find.text(AppConfig.homeSubtitle), findsOneWidget);
+      expect(find.text(l10n.homeSubtitle), findsOneWidget);
     });
 
     testWidgets('shows the app name in the header', (tester) async {
@@ -216,7 +215,7 @@ void main() {
     ) async {
       await pumpInScope(tester, const MainPage());
       await openDrawer(tester);
-      expect(inDrawer(AppConfig.appTagline), findsOneWidget);
+      expect(inDrawer(l10n.appTagline), findsOneWidget);
       expect(inDrawer(l10n.navHome), findsOneWidget);
       expect(inDrawer(l10n.drawerAbout), findsOneWidget);
       expect(inDrawer(l10n.drawerLicenses), findsOneWidget);

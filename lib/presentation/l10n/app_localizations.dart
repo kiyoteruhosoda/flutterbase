@@ -35,7 +35,21 @@ abstract class AppLocalizations {
   }
 
   // ─── Navigation ───────────────────────────────────────────────────────
+  /// The app's name on every screen (title bar, drawer, About, Licenses,
+  /// the notification group). `AppConfig.appName` is the fixed name for
+  /// machines (diagnostic reports, the debug page) and is never shown as
+  /// the app's title.
   String get appName;
+
+  /// One line under the name on the About screen.
+  String get appDescription;
+
+  /// Under the name in the drawer header.
+  String get appTagline;
+
+  /// Home page copy.
+  String get homeSubtitle;
+  String get homeCardTitle;
   String get navHome;
   String get navSearch;
   String get navSettings;

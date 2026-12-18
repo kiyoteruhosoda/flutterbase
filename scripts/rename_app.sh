@@ -30,7 +30,8 @@
 #   - pubspec.yaml `description` and `version`
 #   - AndroidManifest.xml `android:label` and the deep-link intent filters
 #     (App Link host + custom scheme) — see docs/DEEP_LINKS.md
-#   - lib/shared/config/app_config.dart (appName, fontFamily, etc.)
+#   - lib/shared/app_config.dart (appName, fontFamily, etc.)
+#   - lib/presentation/l10n/app_localizations_{ja,en}.dart (the on-screen name and copy)
 #   - README.md
 #   - assets/icon/app_icon.png + app_icon_foreground.png
 #   - flutter_launcher_icons: adaptive_icon_background colour in pubspec.yaml
@@ -339,9 +340,12 @@ cat <<MSG
 rename complete.
 
 next steps (manual):
-  1. edit lib/shared/app_config.dart
-       - appName, appDescription, appTagline, homeSubtitle, homeCardTitle,
-         designSystemLabel/Name/Url/License, fontFamily (if swapping fonts)
+  1. edit the on-screen name and copy, in both languages:
+       lib/presentation/l10n/app_localizations_ja.dart and _en.dart
+       - appName, appDescription, appTagline, homeSubtitle, homeCardTitle
+     and lib/shared/app_config.dart
+       - appName (the fixed name for diagnostic reports and the debug page),
+         fontFamily (if swapping fonts)
   2. edit pubspec.yaml
        - description:
        - version:

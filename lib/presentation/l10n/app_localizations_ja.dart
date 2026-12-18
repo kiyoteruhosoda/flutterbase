@@ -12,6 +12,14 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get appName => 'フラッターベース';
   @override
+  String get appDescription => 'デジタル庁デザインシステムに沿った Flutter の雛形アプリ';
+  @override
+  String get appTagline => 'デジタル庁デザインシステム';
+  @override
+  String get homeSubtitle => 'デジタル庁デザインシステムのアプリ';
+  @override
+  String get homeCardTitle => 'デジタル庁デザインシステム';
+  @override
   String get navHome => 'ホーム';
   @override
   String get navSearch => '検索';
