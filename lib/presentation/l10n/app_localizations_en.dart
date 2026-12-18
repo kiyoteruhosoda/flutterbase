@@ -149,6 +149,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutDebugUnlocked => 'Debug mode enabled';
   @override
   String get aboutDebugAlreadyOn => 'Debug mode is already on';
+  @override
+  String get aboutCopyAll => 'Copy all';
+  @override
+  String get aboutCopied => 'Copied to clipboard';
+  @override
+  String get aboutCopyHint => 'Long-press an item to copy it';
 
   // ─── Debug page ───────────────────────────────────────────────────────
   @override

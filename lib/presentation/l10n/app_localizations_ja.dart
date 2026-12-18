@@ -147,6 +147,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get aboutDebugUnlocked => 'デバッグモードを有効にしました';
   @override
   String get aboutDebugAlreadyOn => 'デバッグモードは既に有効です';
+  @override
+  String get aboutCopyAll => 'すべてコピー';
+  @override
+  String get aboutCopied => 'クリップボードにコピーしました';
+  @override
+  String get aboutCopyHint => '項目を長押しするとコピーできます';
 
   // ─── Debug page ───────────────────────────────────────────────────────
   @override

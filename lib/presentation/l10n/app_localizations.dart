@@ -113,6 +113,9 @@ abstract class AppLocalizations {
   String get aboutPlatformValue;
   String get aboutDebugUnlocked;
   String get aboutDebugAlreadyOn;
+  String get aboutCopyAll;
+  String get aboutCopied;
+  String get aboutCopyHint;
 
   // ─── Debug page ───────────────────────────────────────────────────────
   String get debugTitle;

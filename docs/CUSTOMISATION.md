@@ -1,3 +1,22 @@
+# 雛形から新しいアプリを作るとき
+
+`scripts/rename_app.sh <dart名> <Android パッケージ>` で名前を替えたあと、次は**手で**替える。
+替え忘れると、派生アプリが雛形の名前や絵のまま配られる。
+
+1. **アプリの名前と説明**: `lib/shared/app_config.dart` の `appName`・`appDescription` ほか、
+   `pubspec.yaml` の `description:`、`android/app/src/main/AndroidManifest.xml` の `android:label`
+2. **アイコン**（⚠ 忘れやすい）: 雛形の青いアイコンを自分のアプリの絵に替える
+   - `assets/icon/app_icon.png`（1024×1024・正方形）と `assets/icon/app_icon_foreground.png`
+     （アダプティブアイコンの前景。外周は切れるので、絵は中央の 2/3 に収める）を差し替える
+   - 背景色は `pubspec.yaml` の `flutter_launcher_icons.adaptive_icon_background` と
+     `android/app/src/main/res/values/colors.xml` の `ic_launcher_background` を同じ色に
+   - `dart run flutter_launcher_icons` を流し、できた `android/app/src/main/res/mipmap-*/` を
+     コミットする
+   - 「このアプリについて」「ライセンス」の画面も `assets/icon/app_icon.png` を出すので、
+     ここを替えれば揃う（コードは触らない。ADR-0017）
+3. **README.md の 1 行目**
+4. 配布の登録（deck）。`rename_app.sh` が書く `docs/release-registration.md` を見る
+
 
 
 ## assay へのサインイン（任意）

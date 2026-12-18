@@ -14,6 +14,8 @@ docs/CUSTOMISATION.md
 
 `docs/CUSTOMISATION.md` は、パッケージ名変更、アプリ名、Android label、launcher icon、debug keystore、検証手順など、fork 時に必要な具体的作業のガイドです。
 
+⚠ **アイコンも必ず自分のアプリの絵に替えてください。** 替えないとホーム画面にも「このアプリについて」にも雛形の青いアイコンが出ます（手順は `docs/CUSTOMISATION.md` の 2.）。
+
 ディープリンク（App Links）を使う場合は、ホスト名の差し替えと `assetlinks.json` の配信が必要です。手順は `docs/DEEP_LINKS.md` にあります。
 
 ## Starter Stack
